@@ -5,8 +5,9 @@ import "fmt"
 func main() {
 	var nama, pilihTipe, pilihanDest, namaDestinasi, namaPilih, ulang, cetakLagi string
 	var tipe rune
-	var jumlah, hargaDasar, hargaDestinasi, hargaPilih, diskon, totalBayar int
-	var selesaiDest, huruf bool
+	var jumlah, hargaDasar, hargaDestinasi, hargaPilih, diskon int
+	var persenDiskon, totalBayar float64
+	var selesaiDest, namaValid, sudah1, sudah2, sudah3, sudah4 bool
 
 	ulang = "y"
 	for ulang == "y" || ulang == "Y" {
@@ -16,12 +17,25 @@ func main() {
 
 		pilihTipe = ""
 		jumlah = 0
+		sudah1 = false
+		sudah2 = false
+		sudah3 = false
+		sudah4 = false
 
-		huruf = false
-		for !huruf {
-			fmt.Print("Nama pemesan: ")
+		namaValid = false
+		for !namaValid {
+			nama = ""
+			fmt.Print("Nama pemesan (tanpa spasi, huruf saja): ")
 			fmt.Scan(&nama)
-			huruf = (nama >= "A" && nama < "[") || (nama >= "a" && nama < "{")
+
+			if nama != "" {
+				hurufAwal := (nama >= "A" && nama < "[") || (nama >= "a" && nama < "{")
+				if hurufAwal {
+					namaValid = true
+				} else {
+					fmt.Println("Input tidak valid! Nama harus diawali huruf alfabet tanpa spasi.")
+				}
+			}
 		}
 
 		for pilihTipe != "B" && pilihTipe != "b" && pilihTipe != "P" && pilihTipe != "p" {
@@ -34,6 +48,7 @@ func main() {
 
 		hargaDasar = 20000
 		hargaDestinasi = 0
+
 		if pilihTipe == "P" || pilihTipe == "p" {
 			tipe = 'P'
 			namaDestinasi = ""
@@ -46,24 +61,49 @@ func main() {
 			fmt.Println("  4. Mini Zoo      (+ Rp 35.000)")
 
 			for !selesaiDest {
+				pilihanDest = ""
+				namaPilih = ""
+				hargaPilih = 0
+
 				fmt.Print("Masukkan nomor destinasi (1-4, atau 0 selesai): ")
 				fmt.Scan(&pilihanDest)
 
-				hargaPilih = 0
 				if pilihanDest == "1" {
-					hargaPilih = 20000
 					namaPilih = "Bunker"
+					if !sudah1 {
+						hargaPilih = 20000
+						sudah1 = true
+					}
 				} else if pilihanDest == "2" {
-					hargaPilih = 25000
 					namaPilih = "Lokasi Batuan"
+					if !sudah2 {
+						hargaPilih = 25000
+						sudah2 = true
+					}
 				} else if pilihanDest == "3" {
-					hargaPilih = 30000
 					namaPilih = "Sungai"
+					if !sudah3 {
+						hargaPilih = 30000
+						sudah3 = true
+					}
 				} else if pilihanDest == "4" {
-					hargaPilih = 35000
 					namaPilih = "Mini Zoo"
-				} else if pilihanDest == "0" && namaDestinasi != "" {
-					selesaiDest = true
+					if !sudah4 {
+						hargaPilih = 35000
+						sudah4 = true
+					}
+				} else if pilihanDest == "0" {
+					if namaDestinasi != "" {
+						selesaiDest = true
+					} else {
+						fmt.Println("Pilih minimal 1 destinasi sebelum mengetik 0!")
+					}
+				} else {
+					fmt.Println("Pilihan tidak dikenali! Masukkan angka 1-4 atau 0.")
+				}
+
+				if namaPilih != "" && hargaPilih == 0 {
+					fmt.Println("Destinasi", namaPilih, "sudah dipilih sebelumnya!")
 				}
 
 				if hargaPilih > 0 {
@@ -80,17 +120,23 @@ func main() {
 		}
 
 		for jumlah <= 0 {
+			jumlah = 0
 			fmt.Print("\nJumlah tiket: ")
 			fmt.Scan(&jumlah)
+			if jumlah <= 0 {
+				fmt.Println("Jumlah tiket harus lebih dari 0.")
+			}
 		}
 
-		diskon = 0
-		totalBayar = (hargaDasar + hargaDestinasi) * jumlah
+		persenDiskon = 0.0
 		if jumlah >= 30 {
-			diskon = totalBayar * 20 / 100
+			persenDiskon = 0.20
 		}
-		totalBayar = totalBayar - diskon
 
+		totalBayar = float64((hargaDasar+hargaDestinasi)*jumlah) * (1.0 - persenDiskon)
+		diskon = int(float64((hargaDasar+hargaDestinasi)*jumlah) * persenDiskon)
+
+		// 6. Cetak struk (bisa dicetak ulang)
 		cetakLagi = "y"
 		for cetakLagi == "y" || cetakLagi == "Y" {
 			fmt.Println("\n========== STRUK MUSEUM GEOLOGI ==========")
@@ -103,12 +149,12 @@ func main() {
 			}
 			fmt.Println("Jumlah Tiket  :", jumlah)
 			fmt.Println("Diskon        : Rp", diskon)
-			fmt.Println("Total Bayar   : Rp", totalBayar)
+			fmt.Println("Total Bayar   : Rp", int(totalBayar))
 			fmt.Println("==========================================")
 
 			cetakLagi = ""
 			for cetakLagi != "y" && cetakLagi != "Y" && cetakLagi != "t" && cetakLagi != "T" {
-				fmt.Print("\nCetak struk ini lagi? (y/t): ")
+				fmt.Print("Cetak struk ini lagi? (y/t): ")
 				fmt.Scan(&cetakLagi)
 			}
 		}
