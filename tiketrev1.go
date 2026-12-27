@@ -3,7 +3,7 @@ package main
 import "fmt"
 
 func main() {
-	var nama, pilihTipe, pilihanDest, namaDestinasi, namaPilih, ulang, cetakLagi string
+	var nama, pilihTipe, pilihanDest, namaDestinasi, namaPilih, ulang, cetakLagi, buang string
 	var tipe rune
 	var jumlah, hargaDasar, hargaDestinasi, hargaPilih, diskon int
 	var persenDiskon, totalBayar float64
@@ -22,6 +22,7 @@ func main() {
 		sudah3 = false
 		sudah4 = false
 
+		// 1. Validasi nama tanpa len dan tanpa array
 		namaValid = false
 		for !namaValid {
 			nama = ""
@@ -38,6 +39,7 @@ func main() {
 			}
 		}
 
+		// 2. Pemilihan jenis tiket (B atau P)
 		for pilihTipe != "B" && pilihTipe != "b" && pilihTipe != "P" && pilihTipe != "p" {
 			fmt.Println("\nPilih Jenis Tiket:")
 			fmt.Println("  [B] Biasa (Tiket Museum Saja)")
@@ -60,6 +62,7 @@ func main() {
 			fmt.Println("  3. Sungai        (+ Rp 30.000)")
 			fmt.Println("  4. Mini Zoo      (+ Rp 35.000)")
 
+			// 3. Pemilihan destinasi tanpa duplikasi (1-4 maksimal sekali)
 			for !selesaiDest {
 				pilihanDest = ""
 				namaPilih = ""
@@ -119,15 +122,21 @@ func main() {
 			namaDestinasi = "Hanya Museum (Tanpa Destinasi)"
 		}
 
+		// 4. Input jumlah tiket positif
+		jumlah = 0
 		for jumlah <= 0 {
-			jumlah = 0
+			buang = ""
 			fmt.Print("\nJumlah tiket: ")
-			fmt.Scan(&jumlah)
+			fmt.Scanf("%d", &jumlah)
+			fmt.Scanf("%s\n", &buang)
+
 			if jumlah <= 0 {
-				fmt.Println("Jumlah tiket harus lebih dari 0.")
+				fmt.Println("Jumlah tiket harus berupa angka lebih dari 0.")
+				jumlah = 0
 			}
 		}
 
+		// 5. Perhitungan menggunakan float64 untuk persentase diskon & total bayar
 		persenDiskon = 0.0
 		if jumlah >= 30 {
 			persenDiskon = 0.20
@@ -141,7 +150,7 @@ func main() {
 		for cetakLagi == "y" || cetakLagi == "Y" {
 			fmt.Println("\n========== STRUK MUSEUM GEOLOGI ==========")
 			fmt.Println("Pemesan       :", nama)
-			fmt.Println("Tipe Tiket    :", string(tipe))
+			fmt.Printf("Tipe Tiket    : %c\n", tipe)
 			fmt.Println("Destinasi     :", namaDestinasi)
 			fmt.Println("Harga Museum  : Rp", hargaDasar)
 			if tipe == 'P' {
@@ -149,7 +158,7 @@ func main() {
 			}
 			fmt.Println("Jumlah Tiket  :", jumlah)
 			fmt.Println("Diskon        : Rp", diskon)
-			fmt.Println("Total Bayar   : Rp", int(totalBayar))
+			fmt.Printf("Total Bayar   : Rp %.0f\n", totalBayar)
 			fmt.Println("==========================================")
 
 			cetakLagi = ""
