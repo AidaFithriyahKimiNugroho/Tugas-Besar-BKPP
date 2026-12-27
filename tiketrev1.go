@@ -3,9 +3,9 @@ package main
 import "fmt"
 
 func main() {
-	var nama, pilihTipe, pilihanDest, namaDestinasi, namaPilih, ulang, cetakLagi, buang string
+	var nama, pilihTipe, pilihanDest, namaDestinasi, namaPilih, ulang, cetakLagi string
 	var tipe rune
-	var jumlah, hargaDasar, hargaDestinasi, hargaPilih, diskon int
+	var jumlah, hargaDasar, hargaDestinasi, hargaPilih, diskon, jumlahDest, kaliCetak int
 	var persenDiskon, totalBayar float64
 	var selesaiDest, namaValid, sudah1, sudah2, sudah3, sudah4 bool
 
@@ -17,12 +17,10 @@ func main() {
 
 		pilihTipe = ""
 		jumlah = 0
-		sudah1 = false
-		sudah2 = false
-		sudah3 = false
-		sudah4 = false
+		jumlahDest = 0
+		sudah1, sudah2, sudah3, sudah4 = false, false, false, false
 
-		// 1. Validasi nama tanpa len dan tanpa array
+		// 1. Validasi nama
 		namaValid = false
 		for !namaValid {
 			nama = ""
@@ -56,14 +54,13 @@ func main() {
 			namaDestinasi = ""
 			selesaiDest = false
 
-			fmt.Println("\nPilih Tujuan Destinasi Paket (ketik 0 untuk selesai):")
+			fmt.Println("\nPilih Tujuan Destinasi Paket (maksimal 4 destinasi, ketik 0 untuk selesai):")
 			fmt.Println("  1. Bunker        (+ Rp 20.000)")
 			fmt.Println("  2. Lokasi Batuan (+ Rp 25.000)")
 			fmt.Println("  3. Sungai        (+ Rp 30.000)")
 			fmt.Println("  4. Mini Zoo      (+ Rp 35.000)")
 
-			// 3. Pemilihan destinasi tanpa duplikasi (1-4 maksimal sekali)
-			for !selesaiDest {
+			for !selesaiDest && jumlahDest < 4 {
 				pilihanDest = ""
 				namaPilih = ""
 				hargaPilih = 0
@@ -96,7 +93,7 @@ func main() {
 						sudah4 = true
 					}
 				} else if pilihanDest == "0" {
-					if namaDestinasi != "" {
+					if jumlahDest > 0 {
 						selesaiDest = true
 					} else {
 						fmt.Println("Pilih minimal 1 destinasi sebelum mengetik 0!")
@@ -115,6 +112,7 @@ func main() {
 						namaDestinasi = namaDestinasi + ", "
 					}
 					namaDestinasi = namaDestinasi + namaPilih
+					jumlahDest++
 				}
 			}
 		} else {
@@ -122,21 +120,16 @@ func main() {
 			namaDestinasi = "Hanya Museum (Tanpa Destinasi)"
 		}
 
-		// 4. Input jumlah tiket positif
-		jumlah = 0
+		// 3. Input jumlah tiket positif (tanpa trik buang)
 		for jumlah <= 0 {
-			buang = ""
 			fmt.Print("\nJumlah tiket: ")
-			fmt.Scanf("%d", &jumlah)
-			fmt.Scanf("%s\n", &buang)
-
+			fmt.Scan(&jumlah)
 			if jumlah <= 0 {
-				fmt.Println("Jumlah tiket harus berupa angka lebih dari 0.")
-				jumlah = 0
+				fmt.Println("Jumlah tiket harus lebih dari 0.")
 			}
 		}
 
-		// 5. Perhitungan menggunakan float64 untuk persentase diskon & total bayar
+		// 4. Perhitungan diskon & total bayar
 		persenDiskon = 0.0
 		if jumlah >= 30 {
 			persenDiskon = 0.20
@@ -145,10 +138,18 @@ func main() {
 		totalBayar = float64((hargaDasar+hargaDestinasi)*jumlah) * (1.0 - persenDiskon)
 		diskon = int(float64((hargaDasar+hargaDestinasi)*jumlah) * persenDiskon)
 
-		// 6. Cetak struk (bisa dicetak ulang)
-		cetakLagi = "y"
-		for cetakLagi == "y" || cetakLagi == "Y" {
-			fmt.Println("\n========== STRUK MUSEUM GEOLOGI ==========")
+		// 5. Cetak struk (perulangan for murni sesuai jumlah salinan)
+		kaliCetak = 0
+		for kaliCetak <= 0 {
+			fmt.Print("Cetak struk berapa kali? (minimal 1): ")
+			fmt.Scan(&kaliCetak)
+			if kaliCetak <= 0 {
+				fmt.Println("Jumlah cetak harus minimal 1.")
+			}
+		}
+
+		for salinan := 1; salinan <= kaliCetak; salinan++ {
+			fmt.Printf("\n====== STRUK MUSEUM GEOLOGI (%d/%d) ======\n", salinan, kaliCetak)
 			fmt.Println("Pemesan       :", nama)
 			fmt.Printf("Tipe Tiket    : %c\n", tipe)
 			fmt.Println("Destinasi     :", namaDestinasi)
@@ -160,11 +161,25 @@ func main() {
 			fmt.Println("Diskon        : Rp", diskon)
 			fmt.Printf("Total Bayar   : Rp %.0f\n", totalBayar)
 			fmt.Println("==========================================")
+		}
 
-			cetakLagi = ""
-			for cetakLagi != "y" && cetakLagi != "Y" && cetakLagi != "t" && cetakLagi != "T" {
-				fmt.Print("Cetak struk ini lagi? (y/t): ")
-				fmt.Scan(&cetakLagi)
+		cetakLagi = ""
+		for cetakLagi != "y" && cetakLagi != "Y" && cetakLagi != "t" && cetakLagi != "T" {
+			fmt.Print("Cetak ulang struk sekali lagi? (y/t): ")
+			fmt.Scan(&cetakLagi)
+			if cetakLagi == "y" || cetakLagi == "Y" {
+				fmt.Println("\n========== STRUK MUSEUM GEOLOGI ==========")
+				fmt.Println("Pemesan       :", nama)
+				fmt.Printf("Tipe Tiket    : %c\n", tipe)
+				fmt.Println("Destinasi     :", namaDestinasi)
+				fmt.Println("Harga Museum  : Rp", hargaDasar)
+				if tipe == 'P' {
+					fmt.Println("Biaya Paket   : Rp", hargaDestinasi, "/ tiket")
+				}
+				fmt.Println("Jumlah Tiket  :", jumlah)
+				fmt.Println("Diskon        : Rp", diskon)
+				fmt.Printf("Total Bayar   : Rp %.0f\n", totalBayar)
+				fmt.Println("==========================================")
 			}
 		}
 
